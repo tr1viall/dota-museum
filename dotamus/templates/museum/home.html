@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Главная - Dota 2 Museum{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="jumbotron bg-dota-red rounded p-5 text-center text-light">
+            <h1 class="display-4"><i class="fas fa-fire"></i> Добро пожаловать в Музей Dota 2</h1>
+            <p class="lead">Исследуйте богатую историю, героев и артефакты мира Dota 2</p>
+            <hr class="my-4 bg-light">
+            <p>Откройте для себя увлекательный мир одного из самых популярных MOBA-игр</p>
+            <a href="{% url 'hero_list' %}" class="btn btn-light btn-lg mt-3">Начать исследование</a>
+        </div>
+    </div>
+</div>
+
+<!-- Избранные экспонаты -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="mb-4 text-dota-red"><i class="fas fa-crown"></i> Избранные экспонаты</h2>
+        <div class="row">
+            {% for exhibit in featured_exhibits %}
+            <div class="col-md-3 mb-4">
+                <div class="card exhibit-card bg-secondary text-light h-100 border-dota">
+                    {% if exhibit.image %}
+                    <img src="{{ exhibit.image.url }}" class="card-img-top" alt="{{ exhibit.name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-dark d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-crown fa-3x text-dota-red"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ exhibit.name }}</h5>
+                        <p class="card-text">{{ exhibit.description|truncatewords:20 }}</p>
+                        <a href="{% url 'exhibit_detail' exhibit.pk %}" class="btn btn-dota">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info border-dota">
+                    <p class="mb-0"><i class="fas fa-info-circle"></i> Пока нет избранных экспонатов. Зайдите позже!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Герои -->
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-dota h-100">
+            <div class="card-header bg-dota-red text-light">
+                <h3 class="mb-0"><i class="fas fa-shield-alt"></i> Герои Dota 2</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for hero in featured_heroes %}
+                    <div class="col-4 mb-3">
+                        <div class="text-center">
+                            {% if hero.image %}
+                            <img src="{{ hero.image.url }}" class="rounded-circle mb-2 border border-dota" alt="{{ hero.name }}" style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto mb-2 border border-dota" style="width: 80px; height: 80px;">
+                                <i class="fas fa-user fa-2x text-dota-red"></i>
+                            </div>
+                            {% endif %}
+                            <h6 class="text-dota-red">{{ hero.name }}</h6>
+                            <small class="text-muted">{{ hero.get_hero_type_display }}</small>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <p class="text-muted text-center"><i class="fas fa-clock"></i> Герои скоро появятся...</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'hero_list' %}" class="btn btn-dota w-100 mt-3">Все герои</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Предметы -->
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-dota h-100">
+            <div class="card-header bg-dota-red text-light">
+                <h3 class="mb-0"><i class="fas fa-gem"></i> Предметы</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for item in featured_items %}
+                    <div class="col-4 mb-3">
+                        <div class="text-center">
+                            {% if item.image %}
+                            <img src="{{ item.image.url }}" class="rounded mb-2 border border-dota" alt="{{ item.name }}" style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                            <div class="rounded bg-secondary d-flex align-items-center justify-content-center mx-auto mb-2 border border-dota" style="width: 80px; height: 80px;">
+                                <i class="fas fa-gem fa-2x text-dota-red"></i>
+                            </div>
+                            {% endif %}
+                            <h6 class="text-dota-red">{{ item.name }}</h6>
+                            <small class="text-success">{{ item.cost }} золота</small>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <p class="text-muted text-center"><i class="fas fa-clock"></i> Предметы скоро появятся...</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'item_list' %}" class="btn btn-dota w-100 mt-3">Все предметы</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- События -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-dark border-dota">
+            <div class="card-header bg-dota-red text-light">
+                <h3 class="mb-0"><i class="fas fa-calendar-star"></i> Текущие события</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for event in active_events %}
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            {% if event.image %}
+                            <img src="{{ event.image.url }}" class="rounded me-3 border border-dota" alt="{{ event.title }}" style="width: 100px; height: 100px; object-fit: cover;">
+                            {% else %}
+                            <div class="rounded bg-secondary d-flex align-items-center justify-content-center me-3 border border-dota" style="width: 100px; height: 100px;">
+                                <i class="fas fa-calendar-star fa-2x text-dota-red"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="text-dota-red">{{ event.title }}</h5>
+                                <p class="mb-1 text-light">{{ event.description|truncatewords:15 }}</p>
+                                <small class="text-muted"><i class="fas fa-clock"></i> {{ event.date }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <p class="text-muted text-center"><i class="fas fa-clock"></i> События скоро появятся...</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

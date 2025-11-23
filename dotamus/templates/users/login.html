@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card bg-dark border-dota">
+            <div class="card-header bg-dota-red text-light text-center">
+                <h3 class="mb-0"><i class="fas fa-sign-in-alt"></i> Вход в систему</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="username" class="form-label text-dota-red">Имя пользователя</label>
+                        <input type="text" name="username" class="form-control" id="username" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label text-dota-red">Пароль</label>
+                        <input type="password" name="password" class="form-control" id="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-dota w-100 mb-3">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                </form>
+                
+                <div class="text-center">
+                    <small class="text-muted">
+                        Нет аккаунта? 
+                        <a href="{% url 'register' %}" class="text-dota-red">Зарегистрироваться</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

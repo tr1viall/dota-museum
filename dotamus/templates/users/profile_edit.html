@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактирование профиля{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card bg-dark border-dota">
+            <div class="card-header bg-dota-red text-light">
+                <h3 class="mb-0"><i class="fas fa-user-edit"></i> Редактирование профиля</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>Ошибка!</strong> Пожалуйста, исправьте следующие ошибки:
+                        <ul class="mb-0 mt-2">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ field.label }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.bio.id_for_label }}" class="form-label text-dota-red">Биография</label>
+                        <textarea name="bio" class="form-control" id="{{ form.bio.id_for_label }}" rows="4" placeholder="Расскажите о себе...">{{ form.bio.value|default:'' }}</textarea>
+                        {% if form.bio.help_text %}
+                        <div class="form-text text-muted">{{ form.bio.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.favorite_hero.id_for_label }}" class="form-label text-dota-red">Любимый герой</label>
+                                <input type="text" name="favorite_hero" class="form-control" id="{{ form.favorite_hero.id_for_label }}" value="{{ form.favorite_hero.value|default:'' }}" placeholder="Например: Axe, Invoker...">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.dota_experience.id_for_label }}" class="form-label text-dota-red">Опыт в Dota (лет)</label>
+                                <input type="number" name="dota_experience" class="form-control" id="{{ form.dota_experience.id_for_label }}" value="{{ form.dota_experience.value|default:'0' }}" min="0" max="50">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.avatar.id_for_label }}" class="form-label text-dota-red">Аватар</label>
+                        <input type="file" name="avatar" class="form-control" id="{{ form.avatar.id_for_label }}" accept="image/*">
+                        {% if form.avatar.help_text %}
+                        <div class="form-text text-muted">{{ form.avatar.help_text }}</div>
+                        {% endif %}
+                        
+                        {% if form.instance.avatar %}
+                        <div class="mt-2">
+                            <p class="text-muted mb-1">Текущий аватар:</p>
+                            <img src="{{ form.instance.avatar.url }}" alt="Current avatar" class="rounded" style="max-width: 100px; max-height: 100px;">
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dota flex-fill">
+                            <i class="fas fa-save"></i> Сохранить изменения
+                        </button>
+                        <a href="{% url 'profile' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

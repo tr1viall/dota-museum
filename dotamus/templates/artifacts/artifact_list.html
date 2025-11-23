@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Артефакты Dota 2{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Артефакты Dota 2</h1>
+
+<div class="row">
+    {% for artifact in artifacts %}
+    <div class="col-md-3 mb-4">
+        <div class="card bg-secondary text-light h-100">
+            {% if artifact.image %}
+            <img src="{{ artifact.image.url }}" class="card-img-top" alt="{{ artifact.name }}" style="height: 200px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ artifact.name }}</h5>
+                <p class="card-text">{{ artifact.description|truncatewords:20 }}</p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'artifact_detail' artifact.pk %}" class="btn btn-primary w-100">Подробнее</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

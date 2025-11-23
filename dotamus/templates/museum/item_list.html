@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Предметы Dota 2{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="text-dota-red"><i class="fas fa-gem"></i> Предметы Dota 2</h1>
+    <span class="badge badge-dota fs-6">Всего предметов: {{ items.count }}</span>
+</div>
+
+<div class="row">
+    {% for item in items %}
+    <div class="col-md-3 mb-4">
+        <div class="card item-card bg-secondary text-light h-100 border-dota">
+            {% if item.image %}
+            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-dark d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="fas fa-gem fa-5x text-dota-red"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title text-dota-red">{{ item.name }}</h5>
+                <span class="badge bg-warning text-dark">{{ item.cost }} золота</span>
+                <p class="card-text mt-2">{{ item.description|truncatewords:15 }}</p>
+                <span class="badge bg-info">{{ item.get_item_type_display }}</span>
+            </div>
+            <div class="card-footer bg-dark">
+                <a href="{% url 'item_detail' item.pk %}" class="btn btn-dota w-100">Подробнее</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info border-dota text-center">
+            <h4><i class="fas fa-gem"></i> Предметы скоро появятся!</h4>
+            <p class="mb-0">Наша коллекция предметов находится в процессе пополнения.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+        </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+        </li>
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

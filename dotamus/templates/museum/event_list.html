@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}События музея{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="text-dota-red"><i class="fas fa-calendar-star"></i> События музея</h1>
+    <span class="badge badge-dota fs-6">Всего событий: {{ events.count }}</span>
+</div>
+
+<div class="row">
+    {% for event in events %}
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-dota h-100">
+            {% if event.image %}
+            <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}" style="height: 250px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                <i class="fas fa-calendar-star fa-5x text-dota-red"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title text-dota-red">{{ event.title }}</h5>
+                <div class="mb-2">
+                    <span class="badge bg-info me-2">{{ event.get_event_type_display }}</span>
+                    {% if event.is_active %}
+                    <span class="badge bg-success">Активно</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Неактивно</span>
+                    {% endif %}
+                </div>
+                <p class="card-text">{{ event.description|truncatewords:30 }}</p>
+                <div class="mb-2">
+                    <small class="text-muted"><i class="fas fa-clock"></i> {{ event.date }}</small>
+                </div>
+                {% if event.location %}
+                <div class="mb-2">
+                    <small class="text-muted"><i class="fas fa-map-marker-alt"></i> {{ event.location }}</small>
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="fas fa-users"></i> {{ event.participants_count }} участников
+                    </small>
+                    {% if event.max_participants > 0 %}
+                    <small class="text-muted">
+                        {{ event.available_spots }} свободно
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-dark">
+                <a href="{% url 'event_detail' event.pk %}" class="btn btn-dota w-100">Подробнее</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info border-dota text-center">
+            <h4><i class="fas fa-calendar-star"></i> События скоро появятся!</h4>
+            <p class="mb-0">Мы готовим интересные мероприятия и выставки. Следите за обновлениями!</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

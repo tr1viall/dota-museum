@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hero.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        {% if hero.image %}
+        <img src="{{ hero.image.url }}" class="img-fluid rounded" alt="{{ hero.name }}">
+        {% else %}
+        <div class="bg-dark rounded d-flex align-items-center justify-content-center" style="height: 300px;">
+            <i class="fas fa-user fa-7x text-muted"></i>
+        </div>
+        {% endif %}
+        <div class="mt-3">
+            <span class="badge 
+                {% if hero.hero_type == 'STR' %}bg-danger
+                {% elif hero.hero_type == 'AGI' %}bg-success
+                {% else %}bg-info{% endif %} fs-6">
+                {{ hero.get_hero_type_display }}
+            </span>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <h1>{{ hero.name }}</h1>
+        <h3 class="text-muted">{{ hero.title }}</h3>
+        <p class="lead">{{ hero.description }}</p>
+        
+        <h4>История</h4>
+        <p>{{ hero.lore }}</p>
+        
+        <h4>Способности</h4>
+        <p>{{ hero.abilities }}</p>
+        
+        <a href="{% url 'hero_list' %}" class="btn btn-secondary">Назад к списку героев</a>
+    </div>
+</div>
+{% endblock %}

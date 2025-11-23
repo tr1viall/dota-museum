@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card bg-dark border-dota mb-4">
+            {% if event.image %}
+            <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}" style="height: 400px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
+                <i class="fas fa-calendar-star fa-7x text-dota-red"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h1 class="card-title text-dota-red">{{ event.title }}</h1>
+                <div class="mb-3">
+                    <span class="badge bg-info me-2">{{ event.get_event_type_display }}</span>
+                    {% if event.is_active %}
+                    <span class="badge bg-success">Активно</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Неактивно</span>
+                    {% endif %}
+                </div>
+                
+                <p class="lead">{{ event.description }}</p>
+                
+                {% if event.detailed_description %}
+                <div class="mt-4">
+                    <h4 class="text-dota-red">Подробное описание</h4>
+                    <p>{{ event.detailed_description|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5 class="text-dota-red"><i class="fas fa-clock"></i> Дата и время</h5>
+                        <p>{{ event.date }}</p>
+                    </div>
+                    {% if event.location %}
+                    <div class="col-md-6">
+                        <h5 class="text-dota-red"><i class="fas fa-map-marker-alt"></i> Место проведения</h5>
+                        <p>{{ event.location }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mt-4">
+                    {% if user.is_authenticated %}
+                        {% if is_participant %}
+                            <form method="post" action="{% url 'event_unregister' event.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-times"></i> Отменить регистрацию
+                                </button>
+                            </form>
+                        {% else %}
+                            {% if event.date > now %}
+                                <form method="post" action="{% url 'event_register' event.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-dota">
+                                        <i class="fas fa-check"></i> Зарегистрироваться
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button class="btn btn-secondary" disabled>
+                                    <i class="fas fa-clock"></i> Событие уже прошло
+                                </button>
+                            {% endif %}
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-dota">
+                            <i class="fas fa-sign-in-alt"></i> Войдите для регистрации
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Статистика события -->
+        <div class="card bg-dark border-dota mb-4">
+            <div class="card-header bg-dota-red text-light">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Статистика</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-dota-red">{{ participants|length }}</h4>
+                        <small>Участников</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-dota-red">{{ event.available_spots }}</h4>
+                        <small>Свободных мест</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Участники события -->
+        <div class="card bg-dark border-dota">
+            <div class="card-header bg-dota-red text-light">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Участники ({{ participants|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if participants %}
+                    <div class="list-group list-group-flush">
+                        {% for participation in participants %}
+                        <div class="list-group-item bg-transparent text-light border-secondary">
+                            <div class="d-flex align-items-center">
+                                {% if participation.user.profile.avatar %}
+                                <img src="{{ participation.user.profile.avatar.url }}" class="rounded-circle me-3" alt="{{ participation.user.username }}" style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user text-light"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0">{{ participation.user.username }}</h6>
+                                    {% if participation.user.profile.favorite_hero %}
+                                    <small class="text-muted">{{ participation.user.profile.favorite_hero }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if participation.comment %}
+                            <small class="text-muted mt-2 d-block">{{ participation.comment }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center mb-0">Пока нет участников</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'event_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Назад к списку событий
+    </a>
+</div>
+{% endblock %}
